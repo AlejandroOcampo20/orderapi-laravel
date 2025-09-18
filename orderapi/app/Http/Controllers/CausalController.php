@@ -10,30 +10,20 @@ use Illuminate\Support\Facades\Validator;
 class CausalController extends Controller
 {
     private $rules = [
-        
-        'description' => 'nullable|string',
+        'description' => 'required|string|min:3|max:100'
+    ];
+
+    private $traductionAttributes = [
+        'description' => 'descripción'
     ];
 
     /**
      * Display a listing of the resource.
      */
-
-    public function applyValidator(Request $request)
-    {
-        $validator = Validator::make($request->all(), $this->rules);
-
-        if ($validator->fails()) {
-            return response()->json($validator->errors(), Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return response()->json(['message' => 'Validation passed'], Response::HTTP_OK);
-    }
-
     public function index()
     {
-        $causals = Causal::all(); 
+        $causals = Causal::all();
         return response()->json($causals, Response::HTTP_OK);
-        
     }
 
     /**
@@ -41,30 +31,53 @@ class CausalController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $data = $this->applyValidator($request, $this->rules, $this->traductionAttributes);
+        if(!empty($data)) {
+            return $data;
+        }
+        $causal = Causal::create($request->all());
+        $response = [
+            'message' => 'Registro creado exitosamente',
+            'causal' => $causal
+        ];
+        return response()->json($response,Response::HTTP_CREATED);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Causal $causals)
+    public function show(Causal $causal)
     {
-        return response()->json($causals, Response::HTTP_OK);
+        return response()->json($causal,Response::HTTP_OK);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Causal $causal)
     {
-        //
+        $data = $this->applyValidator($request, $this->rules, $this->traductionAttributes);
+        if(!empty($data)) {
+            return $data;
+        }
+        $causal->update($request->all());
+        $response = [
+            'message' => 'Registro actualizado exitosamente',
+            'causal' => $causal
+        ];
+        return response()->json($response,Response::HTTP_OK);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Causal $causal)
     {
-        //
+        $causal->delete();
+        $response = [
+            'message' => 'Registro eliminado exitosamente',
+            'causal' => $causal
+        ];
+        return response()->json($response,Response::HTTP_OK);
     }
 }

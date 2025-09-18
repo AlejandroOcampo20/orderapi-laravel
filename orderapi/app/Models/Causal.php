@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Causal extends Model
 {
     use HasFactory;
-    protected $table = 'Causal';
+    protected $table = 'causal';
      protected $fillable = [
         'description'
     ];
